@@ -234,6 +234,7 @@ type Document struct {
 	Element
 	ReadSettings  ReadSettings
 	WriteSettings WriteSettings
+	Metadata      map[string]string // optional document-level metadata
 }
 
 // An Element represents an XML element, its attributes, and its child tokens.
@@ -317,6 +318,7 @@ func (d *Document) Copy() *Document {
 		Element:       *(d.Element.dup(nil).(*Element)),
 		ReadSettings:  d.ReadSettings.dup(),
 		WriteSettings: d.WriteSettings.dup(),
+		Metadata:      maps.Clone(d.Metadata),
 	}
 }
 
