@@ -230,10 +230,14 @@ type Token interface {
 //
 // A document also contains read and write settings, which influence the way
 // the document is deserialized, serialized, and indented.
+//
+// Metadata holds optional application-defined key/value pairs associated with
+// the document (for example, merge provenance).
 type Document struct {
 	Element
 	ReadSettings  ReadSettings
 	WriteSettings WriteSettings
+	Metadata      map[string]string
 }
 
 // An Element represents an XML element, its attributes, and its child tokens.
@@ -317,7 +321,20 @@ func (d *Document) Copy() *Document {
 		Element:       *(d.Element.dup(nil).(*Element)),
 		ReadSettings:  d.ReadSettings.dup(),
 		WriteSettings: d.WriteSettings.dup(),
+		Metadata:      copyStringMap(d.Metadata),
 	}
+}
+
+// copyStringMap returns a shallow copy of a string map.
+func copyStringMap(m map[string]string) map[string]string {
+	if m == nil {
+		return nil
+	}
+	cp := make(map[string]string, len(m))
+	for k, v := range m {
+		cp[k] = v
+	}
+	return cp
 }
 
 // Root returns the root element of the document. It returns nil if there is
